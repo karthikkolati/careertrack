@@ -76,6 +76,6 @@ Currently under development. Additional features and improvements will be added.
 
 ## Author
 
-**Your Name**
+Karthik Kolati
 
-GitHub: https://github.com/YOUR_GITHUB_USERNAME
+GitHub: https://github.com/karthikkolati
