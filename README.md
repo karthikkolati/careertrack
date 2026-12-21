@@ -1,16 +1,81 @@
-# React + Vite
+# CareerTrack – Job Application Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+CareerTrack is a React-based job application tracking dashboard designed to help job seekers organize and monitor their job search in one place.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Dashboard with application statistics
+- Add, edit and delete job applications
+- Search applications by company or job role
+- Filter applications by status
+- Shared application state using React Context API
+- Client-side navigation using React Router
+- Responsive dashboard layout
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React.js
+- JavaScript
+- Tailwind CSS
+- React Router DOM
+- Context API
+- Lucide React
+- Vite
 
-## Expanding the ESLint configuration
+## Installation and Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Clone the repository:
+
+   ```bash
+   git clone YOUR_GITHUB_REPOSITORY_URL
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd careertrack
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL displayed in your terminal.
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── Navbar.jsx
+│   ├── Sidebar.jsx
+│   └── StatCard.jsx
+├── context/
+│   └── ApplicationContext.jsx
+├── layouts/
+│   └── MainLayout.jsx
+├── pages/
+│   ├── Applications.jsx
+│   └── Dashboard.jsx
+├── App.jsx
+├── index.css
+└── main.jsx
+```
+
+## Project Status
+
+Currently under development. Additional features and improvements will be added.
+
+## Author
+
+**Your Name**
+
+GitHub: https://github.com/YOUR_GITHUB_USERNAME
