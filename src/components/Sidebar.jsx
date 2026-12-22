@@ -6,7 +6,7 @@ import {
   Kanban,
 } from "lucide-react";
 
-function Sidebar() {
+function Sidebar({ onNavigate }) {
   const navigation = [
     {
       name: "Dashboard",
@@ -26,7 +26,7 @@ function Sidebar() {
   ];
 
   return (
-    <aside className="flex min-h-screen w-64 flex-col bg-slate-950 p-5 text-white">
+    <aside className="flex h-full min-h-screen w-64 flex-col bg-slate-950 p-5 text-white md:min-h-screen">
       <h1 className="mb-10 text-2xl font-bold">
         CareerTrack
       </h1>
@@ -40,6 +40,7 @@ function Sidebar() {
               key={item.name}
               to={item.path}
               end={item.path === "/"}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-4 py-3 transition ${
                   isActive
