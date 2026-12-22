@@ -1,8 +1,7 @@
 
 import MainLayout from "../layouts/MainLayout";
 import StatCard from "../components/StatCard";
-import { useApplications } from "../context/ApplicationContext";
-
+import { useApplications } from "../context/useApplications";
 function Dashboard() {
   const { applications } = useApplications();
 

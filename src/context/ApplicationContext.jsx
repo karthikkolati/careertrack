@@ -1,7 +1,6 @@
+import { createContext, useEffect, useState } from "react";
 
-import { createContext, useContext, useEffect, useState } from "react";
-
-const ApplicationContext = createContext(null);
+export const ApplicationContext = createContext(null);
 
 const initialApplications = [
   {
@@ -61,16 +60,4 @@ export function ApplicationProvider({ children }) {
       {children}
     </ApplicationContext.Provider>
   );
-}
-
-export function useApplications() {
-  const context = useContext(ApplicationContext);
-
-  if (!context) {
-    throw new Error(
-      "useApplications must be used inside ApplicationProvider"
-    );
-  }
-
-  return context;
 }

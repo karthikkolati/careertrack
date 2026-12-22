@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useApplications } from "../context/ApplicationContext";
-import MainLayout from "../layouts/MainLayout";
+import { useApplications } from "../context/useApplications";import MainLayout from "../layouts/MainLayout";
 
 function Applications() {
   // Get shared application data from Context
