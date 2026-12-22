@@ -1,9 +1,9 @@
+
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   BriefcaseBusiness,
   Kanban,
-  Settings,
 } from "lucide-react";
 
 function Sidebar() {
@@ -23,16 +23,13 @@ function Sidebar() {
       path: "/kanban",
       icon: Kanban,
     },
-    {
-      name: "Settings",
-      path: "/settings",
-      icon: Settings,
-    },
   ];
 
   return (
     <aside className="flex min-h-screen w-64 flex-col bg-slate-950 p-5 text-white">
-      <h1 className="mb-10 text-2xl font-bold">CareerTrack</h1>
+      <h1 className="mb-10 text-2xl font-bold">
+        CareerTrack
+      </h1>
 
       <nav className="space-y-2">
         {navigation.map((item) => {
