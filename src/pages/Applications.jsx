@@ -16,6 +16,8 @@ function Applications() {
     date: "",
   });
 
+  const [errors, setErrors] = useState({});
+
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
 
@@ -28,6 +30,7 @@ function Applications() {
       date: "",
     });
 
+    setErrors({});
     setEditingId(null);
     setShowForm(false);
   }
@@ -39,12 +42,63 @@ function Applications() {
   }
 
   // Handle input changes
+  function validateSingleField(name, value) {
+    const trimmedValue = value.trim();
+
+    switch (name) {
+      case "company":
+        if (!trimmedValue) return "Company name is required";
+        if (trimmedValue.length < 2)
+          return "Company name must have at least 2 characters";
+        return "";
+
+      case "role":
+        if (!trimmedValue) return "Job role is required";
+        if (trimmedValue.length < 2)
+          return "Job role must have at least 2 characters";
+        return "";
+
+      case "date": {
+        if (!value) return "Application date is required";
+
+        const selectedDate = new Date(`${value}T00:00:00`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (Number.isNaN(selectedDate.getTime()))
+          return "Please enter a valid date";
+
+        if (selectedDate > today)
+          return "Application date cannot be in the future";
+
+        return "";
+      }
+
+      case "status":
+        return ["Applied", "Interview", "Offer", "Rejected"].includes(value)
+          ? ""
+          : "Please select a valid status";
+
+      default:
+        return "";
+    }
+  }
+
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData((previousData) => ({
-      ...previousData,
+    const updatedData = {
+      ...formData,
       [name]: value,
+    };
+
+    setFormData(updatedData);
+
+    const error = validateSingleField(name, value);
+
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      [name]: error,
     }));
   }
 
@@ -59,23 +113,77 @@ function Applications() {
       date: app.date,
     });
 
+    setErrors({});
     setShowForm(true);
+  }
+
+  function validateForm() {
+    const newErrors = {};
+
+    const company = formData.company.trim();
+    const role = formData.role.trim();
+
+    if (!company) {
+      newErrors.company = "Company name is required";
+    } else if (company.length < 2) {
+      newErrors.company = "Company name must have at least 2 characters";
+    }
+
+    if (!role) {
+      newErrors.role = "Job role is required";
+    } else if (role.length < 2) {
+      newErrors.role = "Job role must have at least 2 characters";
+    }
+
+    const validStatuses = ["Applied", "Interview", "Offer", "Rejected"];
+
+    if (!validStatuses.includes(formData.status)) {
+      newErrors.status = "Please select a valid status";
+    }
+
+    if (!formData.date) {
+      newErrors.date = "Application date is required";
+    } else {
+      const selectedDate = new Date(`${formData.date}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (Number.isNaN(selectedDate.getTime())) {
+        newErrors.date = "Please enter a valid date";
+      } else if (selectedDate > today) {
+        newErrors.date = "Application date cannot be in the future";
+      }
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
   }
 
   // Add or update application
   function handleSubmit(event) {
     event.preventDefault();
 
+    if (!validateForm()) {
+      return;
+    }
+
+    const cleanedData = {
+      ...formData,
+      company: formData.company.trim(),
+      role: formData.role.trim(),
+    };
+
     if (editingId !== null) {
       setApplications((previousApplications) =>
         previousApplications.map((app) =>
-          app.id === editingId ? { ...app, ...formData } : app
+          app.id === editingId ? { ...app, ...cleanedData } : app
         )
       );
     } else {
       const newApplication = {
         id: Date.now(),
-        ...formData,
+        ...cleanedData,
       };
 
       setApplications((previousApplications) => [
@@ -103,16 +211,12 @@ function Applications() {
     switch (status) {
       case "Applied":
         return "bg-blue-100 text-blue-700";
-
       case "Interview":
         return "bg-purple-100 text-purple-700";
-
       case "Offer":
         return "bg-green-100 text-green-700";
-
       case "Rejected":
         return "bg-red-100 text-red-700";
-
       default:
         return "bg-slate-100 text-slate-700";
     }
@@ -138,13 +242,13 @@ function Applications() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Applications</h1>
-
             <p className="mt-2 text-slate-500">
               Track and manage your job applications.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={handleAdd}
             className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700"
           >
@@ -179,12 +283,14 @@ function Applications() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
           >
             <h2 className="text-lg font-semibold text-slate-900">
               {editingId !== null ? "Edit Application" : "Add New Application"}
             </h2>
 
+            {/* Company Name */}
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
                 Company Name
@@ -196,11 +302,18 @@ function Applications() {
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Enter company name"
-                required
-                className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
+                aria-invalid={Boolean(errors.company)}
+                className={`w-full rounded-lg border p-3 outline-none focus:border-blue-500 ${
+                  errors.company ? "border-red-500" : "border-slate-300"
+                }`}
               />
+
+              {errors.company && (
+                <p className="mt-1 text-sm text-red-600">{errors.company}</p>
+              )}
             </div>
 
+            {/* Job Role */}
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
                 Job Role
@@ -212,11 +325,18 @@ function Applications() {
                 value={formData.role}
                 onChange={handleChange}
                 placeholder="Enter job role"
-                required
-                className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
+                aria-invalid={Boolean(errors.role)}
+                className={`w-full rounded-lg border p-3 outline-none focus:border-blue-500 ${
+                  errors.role ? "border-red-500" : "border-slate-300"
+                }`}
               />
+
+              {errors.role && (
+                <p className="mt-1 text-sm text-red-600">{errors.role}</p>
+              )}
             </div>
 
+            {/* Application Date */}
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
                 Application Date
@@ -227,11 +347,18 @@ function Applications() {
                 name="date"
                 value={formData.date}
                 onChange={handleChange}
-                required
-                className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
+                aria-invalid={Boolean(errors.date)}
+                className={`w-full rounded-lg border p-3 outline-none focus:border-blue-500 ${
+                  errors.date ? "border-red-500" : "border-slate-300"
+                }`}
               />
+
+              {errors.date && (
+                <p className="mt-1 text-sm text-red-600">{errors.date}</p>
+              )}
             </div>
 
+            {/* Application Status */}
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
                 Application Status
@@ -241,15 +368,23 @@ function Applications() {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
+                aria-invalid={Boolean(errors.status)}
+                className={`w-full rounded-lg border p-3 outline-none focus:border-blue-500 ${
+                  errors.status ? "border-red-500" : "border-slate-300"
+                }`}
               >
                 <option value="Applied">Applied</option>
                 <option value="Interview">Interview</option>
                 <option value="Offer">Offer</option>
                 <option value="Rejected">Rejected</option>
               </select>
+
+              {errors.status && (
+                <p className="mt-1 text-sm text-red-600">{errors.status}</p>
+              )}
             </div>
 
+            {/* Form Buttons */}
             <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
@@ -269,7 +404,7 @@ function Applications() {
           </form>
         )}
 
-        {/* Applications table */}
+        {/* Applications Table */}
         <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full text-left">
             <thead className="bg-slate-50 text-sm text-slate-600">
@@ -310,6 +445,7 @@ function Applications() {
                     <td className="p-4">
                       <div className="flex gap-2">
                         <button
+                          type="button"
                           onClick={() => handleEdit(app)}
                           className="rounded-lg bg-blue-100 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-200"
                         >
@@ -317,6 +453,7 @@ function Applications() {
                         </button>
 
                         <button
+                          type="button"
                           onClick={() => handleDelete(app.id)}
                           className="rounded-lg bg-red-100 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-200"
                         >
